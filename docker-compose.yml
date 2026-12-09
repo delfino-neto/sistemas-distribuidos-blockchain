@@ -1,0 +1,133 @@
+services:
+  haproxy:
+    image: haproxy:3.0-alpine
+    container_name: haproxy
+    ports:
+      - "8080:80"
+      - "8404:8404"
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      - web1
+      - web2
+    networks:
+      - sd-network
+    restart: unless-stopped
+
+  web1:
+    image: sd-web-app:latest
+    container_name: web1
+    build:
+      context: .
+      dockerfile: src/services/web-app/Dockerfile
+    dns_opt:
+      - timeout:1
+      - attempts:1
+    environment:
+      SERVER_ID: WEB-01
+      BLOCKCHAIN_COORDINATOR_URL: http://blockchain1:8081
+      BLOCKCHAIN_NODE1_URL: http://blockchain1:8081
+      BLOCKCHAIN_NODE2_URL: http://blockchain2:8081
+      BLOCKCHAIN_NODE3_URL: http://blockchain3:8081
+    depends_on:
+      - blockchain1
+      - blockchain2
+      - blockchain3
+    networks:
+      - sd-network
+    restart: unless-stopped
+
+  web2:
+    image: sd-web-app:latest
+    container_name: web2
+    build:
+      context: .
+      dockerfile: src/services/web-app/Dockerfile
+    dns_opt:
+      - timeout:1
+      - attempts:1
+    environment:
+      SERVER_ID: WEB-02
+      BLOCKCHAIN_COORDINATOR_URL: http://blockchain1:8081
+      BLOCKCHAIN_NODE1_URL: http://blockchain1:8081
+      BLOCKCHAIN_NODE2_URL: http://blockchain2:8081
+      BLOCKCHAIN_NODE3_URL: http://blockchain3:8081
+    depends_on:
+      - blockchain1
+      - blockchain2
+      - blockchain3
+    networks:
+      - sd-network
+    restart: unless-stopped
+
+  blockchain1:
+    image: sd-blockchain-node:latest
+    container_name: blockchain1
+    build:
+      context: .
+      dockerfile: src/services/blockchain-node/Dockerfile
+    dns_opt:
+      - timeout:1
+      - attempts:1
+    environment:
+      NODE_ID: blockchain1
+      NODE_ROLE: COORDINATOR
+      COORDINATOR_URL: http://blockchain1:8081
+      NODE_PEERS: http://blockchain2:8081,http://blockchain3:8081
+      DATA_DIR: /data/blockchain
+    volumes:
+      - blockchain1-data:/data/blockchain
+    networks:
+      - sd-network
+    restart: unless-stopped
+
+  blockchain2:
+    image: sd-blockchain-node:latest
+    container_name: blockchain2
+    build:
+      context: .
+      dockerfile: src/services/blockchain-node/Dockerfile
+    dns_opt:
+      - timeout:1
+      - attempts:1
+    environment:
+      NODE_ID: blockchain2
+      NODE_ROLE: REPLICA
+      COORDINATOR_URL: http://blockchain1:8081
+      NODE_PEERS: ""
+      DATA_DIR: /data/blockchain
+    volumes:
+      - blockchain2-data:/data/blockchain
+    networks:
+      - sd-network
+    restart: unless-stopped
+
+  blockchain3:
+    image: sd-blockchain-node:latest
+    container_name: blockchain3
+    build:
+      context: .
+      dockerfile: src/services/blockchain-node/Dockerfile
+    dns_opt:
+      - timeout:1
+      - attempts:1
+    environment:
+      NODE_ID: blockchain3
+      NODE_ROLE: REPLICA
+      COORDINATOR_URL: http://blockchain1:8081
+      NODE_PEERS: ""
+      DATA_DIR: /data/blockchain
+    volumes:
+      - blockchain3-data:/data/blockchain
+    networks:
+      - sd-network
+    restart: unless-stopped
+
+networks:
+  sd-network:
+    driver: bridge
+
+volumes:
+  blockchain1-data:
+  blockchain2-data:
+  blockchain3-data:

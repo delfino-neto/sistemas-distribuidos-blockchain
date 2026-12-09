@@ -1,0 +1,3 @@
+blockchain:
+  node:
+    data-dir: ${java.io.tmpdir}/sd-blockchain-node-test

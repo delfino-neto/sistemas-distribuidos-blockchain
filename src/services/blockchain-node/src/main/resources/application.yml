@@ -1,0 +1,14 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: blockchain-node
+
+blockchain:
+  node:
+    id: ${NODE_ID:blockchain1}
+    role: ${NODE_ROLE:COORDINATOR}
+    coordinator-url: ${COORDINATOR_URL:http://blockchain1:8081}
+    peers: ${NODE_PEERS:}
+    data-dir: ${DATA_DIR:/data/blockchain}

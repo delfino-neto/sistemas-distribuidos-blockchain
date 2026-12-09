@@ -1,0 +1,21 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: web-app
+
+app:
+  web:
+    server-id: ${SERVER_ID:WEB-01}
+    coordinator-url: ${BLOCKCHAIN_COORDINATOR_URL:http://blockchain1:8081}
+    nodes:
+      - id: blockchain1
+        role: COORDINATOR
+        url: ${BLOCKCHAIN_NODE1_URL:http://blockchain1:8081}
+      - id: blockchain2
+        role: REPLICA
+        url: ${BLOCKCHAIN_NODE2_URL:http://blockchain2:8081}
+      - id: blockchain3
+        role: REPLICA
+        url: ${BLOCKCHAIN_NODE3_URL:http://blockchain3:8081}
